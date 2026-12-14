@@ -79,6 +79,8 @@ const NO_COST = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
  */
 const REQUEST_IMAGE_BUDGETS = {
   maxRequestImageBytes: 20_971_520,
+  // RC.2 uses 20 to divide the byte budget before applying the per-image cap.
+  requestImageBudgetCount: 20,
   requestImagePixelBudget: 4_194_304,
   requestImageMaxBytes: 1_048_576,
   maxRequestImages: 50,

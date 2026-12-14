@@ -8,9 +8,8 @@ import { describe, expect, it } from 'vitest'
  * the part that actually matters — the fact that the upper bound BITES.
  *
  * 参考：dsh-connect-workbuddy（MIT）的同名套件。结论与理由：
- * DSH 至今全部 tag 都是预发布（`-rc.N` / `-alpha.N`），所以上界必须写成
- * `<0.3.0-0`（「0.3.0 线一个都不放」），写 `<0.3.0` 等于不挡任何东西：
- * 它只挡 GA，而 GA 从来不来，反而静默放行整条 0.3.0 预发布线。
+ * DSH 至今全部 tag 都是预发布（`-rc.N` / `-alpha.N`），所以上界使用
+ * `<0.4.0-0`，因此 0.4.0 的预发布和正式版都被拒绝。
  * 上界写错不会让任何构建或测试失败——用户侧表现为插件静默消失
  * （组合包被 `loadProfileDirectory` 跳过，只打到 stderr）。
  *
@@ -23,12 +22,13 @@ const repoRoot = new URL('../', import.meta.url)
 function manifest(): {
   peerDependencies?: Record<string, string>
   devDependencies?: Record<string, string>
+  dsh?: { client?: { inject?: readonly string[] } }
 } {
   return JSON.parse(readFileSync(fileURLToPath(new URL('package.json', repoRoot)), 'utf8'))
 }
 
 /**
- * The declared range, in its **two-branch** form.
+ * The declared range lists each admitted prerelease tuple.
  *
  * 为什么需要两条分支：node-semver 只有当范围里*某个*比较符与该版本的
  * `major.minor.patch` 元组完全一致、且自身也带预发布标签时，才会放行预发布版本。
@@ -40,8 +40,9 @@ function manifest(): {
  */
 const LOWER_BOUND = '>=0.1.7-rc.1'
 const BRANCH_0_2 = '>=0.2.0-rc.1'
-const UPPER_BOUND = '<0.3.0-0'
-const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${UPPER_BOUND} || >=0.2.1-rc.1 ${UPPER_BOUND} || >=0.2.2-rc.1 ${UPPER_BOUND}`
+const LEGACY_UPPER_BOUND = '<0.3.0-0'
+const UPPER_BOUND = '<0.4.0-0'
+const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND}`
 
 /**
  * Pre-releases that have actually been published for DSH packages, split by the
@@ -69,7 +70,7 @@ const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${UPPER_BOUND} 
  *    → `unmetRequirements` → `satisfies`）用的是
  *    `semver.satisfies(v, range, { includePrerelease: true })`。在这套语义下
  *    `>=0.2.1-rc.1 <0.3.0-0` **一支就覆盖整条 0.2.x 线**，`0.2.2-rc.1`、
- *    `0.2.9-rc.99` 全部放行；`0.3.0-rc.1` 仍被 `<0.3.0-0` 拦住。
+ *    `0.2.9-rc.99` 全部放行；RC.2 由新增的 0.3.0 分支接受。
  *
  * 1.1.0/1.1.1 曾以��「没有任何静态范围能覆盖任意 0.2.x 预发布」是错误结论：
  * 它对 npm 成立，对宿主门禁**不成立**。两套语义都钉在本文件里（见
@@ -106,6 +107,8 @@ const ADMITTED_PRERELEASES = [
   // 同样不需要新分支（0.2.2 元组已被第四支整段放行）。
   '0.2.2-rc.4',
   '0.2.2-rc.5',
+  '0.3.0-rc.1',
+  '0.3.0-rc.2',
 ]
 
 /** Published, but deliberately outside the declared range. */
@@ -114,7 +117,7 @@ const EXCLUDED_PRERELEASES = [
   '0.1.7-alpha.2',
   '0.2.1-alpha.1', // only ever shipped on the `alpha` dist-tag, and sorts BEFORE 0.2.1-rc.1
   '0.2.1-alpha.2',
-  '0.3.0-rc.1', // above the declared ceiling
+  '0.4.0-rc.1', // above the declared ceiling
 ]
 
 /**
@@ -187,9 +190,17 @@ describe('declared DSH host line', () => {
       '@deepseek-ai/dsh-client-locale',
       '@deepseek-ai/dsh-client-ui-renderer',
       '@deepseek-ai/dsh-client-ui-settings',
-      '@deepseek-ai/dsh-client-ui-settings-plugins',
       '@deepseek-ai/dsh-client-ui-slots',
     ]))
+  })
+
+  it('opens the settings section on RC.2 without the retired client settings module', () => {
+    const pkg = manifest()
+    const retired = '@deepseek-ai/dsh-client-ui-settings-plugins'
+    expect(pkg.dsh?.client?.inject).toContain('@deepseek-ai/dsh-client-ui-settings')
+    expect(pkg.dsh?.client?.inject).not.toContain(retired)
+    expect(pkg.peerDependencies?.[retired]).toBeUndefined()
+    expect(pkg.devDependencies?.[retired]).toBeUndefined()
   })
 
   it('all dsh-* peer ranges are identical', () => {
@@ -208,10 +219,10 @@ describe('declared DSH host line', () => {
   })
 
   it('the upper bound really blocks the next line\'s prereleases', () => {
-    expect(satisfiesRange('0.3.0-0', declaredRange())).toBe(false)
-    expect(satisfiesRange('0.3.0-rc.1', declaredRange())).toBe(false)
-    expect(satisfiesRange('0.3.0', declaredRange())).toBe(false)
-    // 0.2.x 线仍放行（当前 DSH 线未到 0.3）。
+    expect(satisfiesRange('0.4.0-0', declaredRange())).toBe(false)
+    expect(satisfiesRange('0.4.0-rc.1', declaredRange())).toBe(false)
+    expect(satisfiesRange('0.4.0', declaredRange())).toBe(false)
+    // 之前支持的 0.2.x 仍可安装。
     expect(satisfiesRange('0.2.0', declaredRange())).toBe(true)
   })
 
@@ -244,7 +255,7 @@ describe('declared DSH host line', () => {
   })
 
   it('does not silently admit the line above the declared ceiling', () => {
-    expect(satisfiesRange('0.3.0-rc.1', declaredRange())).toBe(false)
+    expect(satisfiesRange('0.4.0-rc.1', declaredRange())).toBe(false)
     expect(satisfiesRange('1.0.0-rc.1', declaredRange())).toBe(false)
   })
 
@@ -272,11 +283,12 @@ describe('declared DSH host line', () => {
     }
   })
 
-  it('host gate: the ceiling still bites on 0.3.x and above', () => {
+  it('host gate: admits RC.2 and rejects the next minor line', () => {
     const hostAdmits = (v: string): boolean =>
       semver.satisfies(v, declaredRange(), { includePrerelease: true })
     // includePrerelease 放宽的是「预发布标签」，不是「主次版本」。
-    expect(hostAdmits('0.3.0-rc.1')).toBe(false)
+    expect(hostAdmits('0.3.0-rc.2')).toBe(true)
+    expect(hostAdmits('0.4.0-rc.1')).toBe(false)
     expect(hostAdmits('1.0.0-rc.1')).toBe(false)
   })
 

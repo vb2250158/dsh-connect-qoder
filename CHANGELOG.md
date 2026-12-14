@@ -2,6 +2,11 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布
+
+- 接入 DSH 0.3.0-rc.2。设置页沿用 `settings.section`，客户端按 React 19 和 RC.2 SlotCore 验证。
+- 保留原设置命名空间及国内版、国际版各自的账号池、签到和积分行为。
+
 ## 1.27.1 (2026-11-20)
 
 > **修 issue #48：上游 `code 147`（付费资源包余额不足）被误判成凭据失效，界面显示

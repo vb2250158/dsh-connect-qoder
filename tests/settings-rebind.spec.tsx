@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SlotCore } from './slot-core.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/client/index.tsx'
 
@@ -79,6 +80,18 @@ function formsStub(options: { served?: string[]; mirrorLandsLater?: boolean } = 
  * `list slot … already has an entry with id …`）。
  */
 function slotsStub() {
+  const core = new SlotCore()
+  const settingsSlots = new Set(['settings.section', 'settings.section.icon'])
+  const registry = core as unknown as {
+    register(options: { name: string; children?: Record<string, { kind: string; scope: string }> }, component: unknown): () => void
+  }
+  registry.register({
+    name: 'root',
+    children: {
+      'settings.section': { kind: 'list', scope: 'root' },
+      'settings.section.icon': { kind: 'list', scope: 'root' },
+    },
+  }, () => null)
   const ledger = new Map<string, { inject: () => any; dispose: () => void }>()
   const injected: Array<{ slot: string; cell: string; props: () => any; options: Record<string, unknown>; first: any }> = []
   const slots = {
@@ -91,7 +104,14 @@ function slotsStub() {
       if (ledger.has(cell)) {
         throw new Error(`slot "${options.name}" already has an entry for ${options.key === undefined ? 'id' : 'key'} "${String(options.key ?? options.id)}"`)
       }
-      const entry = { inject: options.inject, dispose: () => { ledger.delete(cell) } }
+      const disposeSettings = settingsSlots.has(options.name) ? registry.register(options, _component) : undefined
+      const entry = {
+        inject: options.inject,
+        dispose: () => {
+          disposeSettings?.()
+          ledger.delete(cell)
+        },
+      }
       ledger.set(cell, entry)
       // **注册那一刻就求值一次**，与渲染器的 `runInject` 同序（它把 `inject()`
       // 的结果喂给 `useMemo`，依赖是 `[actions, definition, scopeBinding]` ——

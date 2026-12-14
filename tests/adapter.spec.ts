@@ -40,6 +40,25 @@ const MODEL: QoderModelInfo = {
   isNew: false,
 }
 
+describe('RC.2 image request budgeting', () => {
+  it.each(['cn', 'global'] as const)('sets the Host default budget count for %s', (region) => {
+    const provider = region === 'cn' ? QODER_PROVIDER : QODER_GLOBAL_PROVIDER
+    const qoder = createQoderAdapter({
+      provider,
+      shim: { baseUrl: 'http://127.0.0.1:1', secret: 's', token: () => 's' },
+      catalog: new QoderCatalog([MODEL]),
+      piAiGeneration: 'modern',
+    } as never)
+    const profiles = (qoder.adapter as unknown as {
+      config: { profiles: () => ReadonlyMap<string, { requestImageBudgetCount?: number, maxRequestImages: number }> },
+    }).config.profiles()
+    expect(profiles.get(provider)).toMatchObject({
+      requestImageBudgetCount: 20,
+      maxRequestImages: 50,
+    })
+  })
+})
+
 describe('模型 compat：必须关掉 developer 角色', () => {
   // 用户实拍 400：
   //   "developer is not one of ['system','assistant','user','tool','function']"
