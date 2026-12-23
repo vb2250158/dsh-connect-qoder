@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest'
  * the part that actually matters — the fact that the upper bound BITES.
  *
  * 参考：dsh-connect-workbuddy（MIT）的同名套件。结论与理由：
- * DSH 至今全部 tag 都是预发布（`-rc.N` / `-alpha.N`），所以上界使用
- * `<0.4.0-0`，因此 0.4.0 的预发布和正式版都被拒绝。
+ * 0.3.x 分支以 `<0.4.0-0` 为上界。0.4.0-alpha.1 使用独立的精确分支，
+ * 其它 0.4.0 预发布和正式版仍会被拒绝。
  * 上界写错不会让任何构建或测试失败——用户侧表现为插件静默消失
  * （组合包被 `loadProfileDirectory` 跳过，只打到 stderr）。
  *
@@ -42,7 +42,7 @@ const LOWER_BOUND = '>=0.1.7-rc.1'
 const BRANCH_0_2 = '>=0.2.0-rc.1'
 const LEGACY_UPPER_BOUND = '<0.3.0-0'
 const UPPER_BOUND = '<0.4.0-0'
-const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND}`
+const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND} || 0.4.0-alpha.1`
 
 /**
  * Pre-releases that have actually been published for DSH packages, split by the
@@ -226,6 +226,15 @@ describe('declared DSH host line', () => {
     expect(satisfiesRange('0.2.0', declaredRange())).toBe(true)
   })
 
+  it('admits only 0.4.0-alpha.1 from the new DSH line', () => {
+    for (const options of [{}, { includePrerelease: true }]) {
+      expect(semver.satisfies('0.4.0-alpha.1', declaredRange(), options)).toBe(true)
+      for (const version of ['0.4.0-alpha.0', '0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0']) {
+        expect(semver.satisfies(version, declaredRange(), options), version).toBe(false)
+      }
+    }
+  })
+
   /**
    * 回归：**当前线的预发布版本必须被放行**。
    *
@@ -283,7 +292,7 @@ describe('declared DSH host line', () => {
     }
   })
 
-  it('host gate: admits RC.2 and rejects the next minor line', () => {
+  it('host gate: keeps admitting RC.2 and rejects later unlisted versions', () => {
     const hostAdmits = (v: string): boolean =>
       semver.satisfies(v, declaredRange(), { includePrerelease: true })
     // includePrerelease 放宽的是「预发布标签」，不是「主次版本」。
@@ -312,6 +321,21 @@ describe('declared DSH host line', () => {
         satisfiesRange(version, declaredRange()),
         `${version} 目前没有分支覆盖（预期如此）；若要开闸请在 package.json 追加 || >=0.2.N-rc.1 <0.3.0-0 并更新 UNGATED_PRERELEASES`,
       ).toBe(false)
+    }
+  })
+})
+
+describe('declared Cordis line', () => {
+  it('admits only 4.2.2-alpha.1 among the adjacent prereleases', () => {
+    const name = '@deepseek-ai/cordis'
+    const pkg = manifest()
+    for (const range of [pkg.peerDependencies?.[name], pkg.devDependencies?.[name]]) {
+      if (range === undefined) throw new Error(`${name} is not declared`)
+      expect(satisfiesRange('4.2.0', range)).toBe(true)
+      expect(satisfiesRange('4.2.2-alpha.1', range)).toBe(true)
+      for (const version of ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-rc.1']) {
+        expect(satisfiesRange(version, range), version).toBe(false)
+      }
     }
   })
 })

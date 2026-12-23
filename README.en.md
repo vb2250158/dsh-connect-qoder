@@ -326,13 +326,14 @@ pnpm exec dsh-connect-qoder doctor --json        # machine-readable output
 
 | Host | Peer range |
 | --- | --- |
-| DSH (`@deepseek-ai/*`) | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0` |
+| DSH (`@deepseek-ai/dsh-*`) | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1` |
+| Cordis (`@deepseek-ai/cordis`) | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1` |
 | `@earendil-works/pi-ai` | `>=0.85.0 <0.88.0 \|\| >=1.0.0 <2.0.0` |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 
 > DSH 0.3.0 RC uses React 19. Qoder registers its page through the standard `settings.section` slot and uses the Host form for account and model settings. The CN and Global regions keep their own account pools and credit readouts.
 >
-> `tests/dsh-line.spec.ts` checks that package managers admit RC.2 and that the Host gate rejects 0.4.0 prereleases.
+> `tests/dsh-line.spec.ts` checks that package managers and the Host gate admit DSH 0.3.0-rc.2 and 0.4.0-alpha.1. Other DSH 0.4.0 versions remain outside the supported range.
 >
 > **pi-ai gets its own row** because it changed major: Desktop 0.2.1-rc.1 moved pi-ai from 0.85 to 1.x, and the two generations consume different context shapes (1.x normalizes in its Models layer). The declaration and the runtime detection must agree — otherwise you get the silent tool-loss bug fixed in 1.1.0. See [`docs/DSH-0.2.1-RC1-FOLLOWUP.md`](docs/DSH-0.2.1-RC1-FOLLOWUP.md).
 
