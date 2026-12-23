@@ -330,7 +330,8 @@ pnpm exec dsh-connect-qoder doctor --json        # 机器可读输出
 | 宿主 | peer 范围 |
 | --- | --- |
 | DSH（`@deepseek-ai/dsh-*`） | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1` |
-| Cordis（`@deepseek-ai/cordis`） | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1` |
+| Cordis（`@deepseek-ai/cordis`） | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1 \|\| 4.2.2-alpha.3` |
+| Schemastery（`@deepseek-ai/schemastery`） | `>=3.18.1-rc.1 <4.0.0 \|\| >=3.18.2 <4.0.0 \|\| 3.20.2-alpha.3` |
 | `@earendil-works/pi-ai` | `>=0.85.0 <0.88.0 \|\| >=1.0.0 <2.0.0` |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 

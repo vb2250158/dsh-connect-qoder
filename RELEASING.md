@@ -98,7 +98,7 @@ pnpm exec vitest run tests/dsh-line.spec.ts
 
 - [ ] `package.json` 里全部 `dsh-*` peer 范围完全一致（`tests/dsh-line.spec.ts` 会强制这一点）
 - [ ] **下界之后的每一条宿主线都要有自己的预发布分支**：node-semver 只有当范围里*某个*比较符与该版本的 `major.minor.patch` 元组完全一致、且自身带预发布标签时，才放行预发布版本。只写 `>=0.1.7-rc.1 <0.3.0-0` 会静默排除整条 `0.2.0-rc.*`——而那正是 `@deepseek-ai/dsh` 当前的 `latest`，用户侧报 `ERESOLVE`。宿主开新线时**同时补一条分支**（`tests/dsh-line.spec.ts` 会挡）
-- [ ] 0.3.x 分支以 `<0.4.0-0` 为上界，DSH `0.4.0-alpha.1` 和 Cordis `4.2.2-alpha.1` 各用单独的精确分支。更新前先用目标版本 SDK 复核运行所需 API。
+- [ ] 0.3.x 分支以 `<0.4.0-0` 为上界。DSH、Cordis 和 Schemastery 新增的预发布版本各用单独的精确分支。更新前先用目标版本 SDK 复核运行所需 API。
 - [ ] 上界带 `-0` 后缀（写成 `<0.3.0` 等于不挡：DSH 至今全部 tag 都是预发布，围栏会静默失效）
 - [ ] 两条 README 的「受支持的宿主范围」表与 `package.json` 三者一致
 - [ ] 若本次放宽了上界，已在 `CHANGELOG.md` 说明**依据**（哪些包、如何复核），而不是只写「支持新版本」

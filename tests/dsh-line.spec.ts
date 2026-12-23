@@ -325,15 +325,26 @@ describe('declared DSH host line', () => {
   })
 })
 
-describe('declared Cordis line', () => {
-  it('admits only 4.2.2-alpha.1 among the adjacent prereleases', () => {
-    const name = '@deepseek-ai/cordis'
+describe('declared Cordis and Schemastery lines', () => {
+  it.each([
+    {
+      name: '@deepseek-ai/cordis',
+      accepted: ['4.2.0', '4.2.2-alpha.1', '4.2.2-alpha.3'],
+      rejected: ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-alpha.4', '4.2.2-rc.1'],
+    },
+    {
+      name: '@deepseek-ai/schemastery',
+      accepted: ['3.20.0', '3.20.2-alpha.3'],
+      rejected: ['3.20.2-alpha.2', '3.20.2-alpha.4', '3.20.2-rc.1'],
+    },
+  ])('admits the declared prereleases for $name', ({ name, accepted, rejected }) => {
     const pkg = manifest()
     for (const range of [pkg.peerDependencies?.[name], pkg.devDependencies?.[name]]) {
       if (range === undefined) throw new Error(`${name} is not declared`)
-      expect(satisfiesRange('4.2.0', range)).toBe(true)
-      expect(satisfiesRange('4.2.2-alpha.1', range)).toBe(true)
-      for (const version of ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-rc.1']) {
+      for (const version of accepted) {
+        expect(satisfiesRange(version, range), version).toBe(true)
+      }
+      for (const version of rejected) {
         expect(satisfiesRange(version, range), version).toBe(false)
       }
     }
