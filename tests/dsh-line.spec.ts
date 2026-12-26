@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
  * the part that actually matters — the fact that the upper bound BITES.
  *
  * 参考：dsh-connect-workbuddy（MIT）的同名套件。结论与理由：
- * 0.3.x 分支以 `<0.4.0-0` 为上界。0.4.0-alpha.1 使用独立的精确分支，
+ * 0.3.x 分支以 `<0.4.0-0` 为上界。0.4.0-alpha.1 和 alpha.2 使用独立的精确分支，
  * 其它 0.4.0 预发布和正式版仍会被拒绝。
  * 上界写错不会让任何构建或测试失败——用户侧表现为插件静默消失
  * （组合包被 `loadProfileDirectory` 跳过，只打到 stderr）。
@@ -42,7 +42,7 @@ const LOWER_BOUND = '>=0.1.7-rc.1'
 const BRANCH_0_2 = '>=0.2.0-rc.1'
 const LEGACY_UPPER_BOUND = '<0.3.0-0'
 const UPPER_BOUND = '<0.4.0-0'
-const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND} || 0.4.0-alpha.1`
+const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND} || 0.4.0-alpha.1 || 0.4.0-alpha.2`
 
 /**
  * Pre-releases that have actually been published for DSH packages, split by the
@@ -226,10 +226,11 @@ describe('declared DSH host line', () => {
     expect(satisfiesRange('0.2.0', declaredRange())).toBe(true)
   })
 
-  it('admits only 0.4.0-alpha.1 from the new DSH line', () => {
+  it('admits the two tested DSH 0.4.0 alpha versions', () => {
     for (const options of [{}, { includePrerelease: true }]) {
       expect(semver.satisfies('0.4.0-alpha.1', declaredRange(), options)).toBe(true)
-      for (const version of ['0.4.0-alpha.0', '0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0']) {
+      expect(semver.satisfies('0.4.0-alpha.2', declaredRange(), options)).toBe(true)
+      for (const version of ['0.4.0-alpha.0', '0.4.0-alpha.3', '0.4.0-rc.1', '0.4.0']) {
         expect(semver.satisfies(version, declaredRange(), options), version).toBe(false)
       }
     }
@@ -329,13 +330,13 @@ describe('declared Cordis and Schemastery lines', () => {
   it.each([
     {
       name: '@deepseek-ai/cordis',
-      accepted: ['4.2.0', '4.2.2-alpha.1', '4.2.2-alpha.3'],
-      rejected: ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-alpha.4', '4.2.2-rc.1'],
+      accepted: ['4.2.0', '4.2.2-alpha.1', '4.2.2-alpha.3', '4.2.2-alpha.4'],
+      rejected: ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-alpha.5', '4.2.2-rc.1'],
     },
     {
       name: '@deepseek-ai/schemastery',
-      accepted: ['3.20.0', '3.20.2-alpha.3'],
-      rejected: ['3.20.2-alpha.2', '3.20.2-alpha.4', '3.20.2-rc.1'],
+      accepted: ['3.20.0', '3.20.2-alpha.3', '3.20.2-alpha.4'],
+      rejected: ['3.20.2-alpha.2', '3.20.2-alpha.5', '3.20.2-rc.1'],
     },
   ])('admits the declared prereleases for $name', ({ name, accepted, rejected }) => {
     const pkg = manifest()

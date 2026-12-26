@@ -329,15 +329,15 @@ pnpm exec dsh-connect-qoder doctor --json        # 机器可读输出
 
 | 宿主 | peer 范围 |
 | --- | --- |
-| DSH（`@deepseek-ai/dsh-*`） | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1` |
-| Cordis（`@deepseek-ai/cordis`） | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1 \|\| 4.2.2-alpha.3` |
-| Schemastery（`@deepseek-ai/schemastery`） | `>=3.18.1-rc.1 <4.0.0 \|\| >=3.18.2 <4.0.0 \|\| 3.20.2-alpha.3` |
+| DSH（`@deepseek-ai/dsh-*`） | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2` |
+| Cordis（`@deepseek-ai/cordis`） | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1 \|\| 4.2.2-alpha.3 \|\| 4.2.2-alpha.4` |
+| Schemastery（`@deepseek-ai/schemastery`） | `>=3.18.1-rc.1 <4.0.0 \|\| >=3.18.2 <4.0.0 \|\| 3.20.2-alpha.3 \|\| 3.20.2-alpha.4` |
 | `@earendil-works/pi-ai` | `>=0.85.0 <0.88.0 \|\| >=1.0.0 <2.0.0` |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 
 > DSH 0.3.0 RC 使用 React 19。Qoder 的配置页继续通过标准 `settings.section` 注册，账号与模型设置复用宿主提供的表单。国内版和国际版各自保留原有账号池及积分读数。
 >
-> `tests/dsh-line.spec.ts` 验证包管理器和宿主门禁接受 DSH 0.3.0-rc.2 与 0.4.0-alpha.1。DSH 0.4.0 的其余版本继续受限。
+> `tests/dsh-line.spec.ts` 验证包管理器和宿主门禁接受 DSH 0.3.0-rc.2 以及 0.4.0-alpha.1、0.4.0-alpha.2 两个精确版本。DSH 0.4.0 的其余版本继续受限。
 >
 > **pi-ai 单独列一行**是因为它换了主版本：0.2.1-rc.1 宿主把 pi-ai 从 0.85 换到 1.x，而两代的上下文契约不同（1.x 在 Models 层归一化）。声明与检测必须一致，否则就是 1.1.0 修掉的那个静默丢工具缺陷 —— 详见 [`docs/DSH-0.2.1-RC1-FOLLOWUP.md`](docs/DSH-0.2.1-RC1-FOLLOWUP.md)。
 

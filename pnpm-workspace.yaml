@@ -1,7 +1,7 @@
 packages:
   - '.'
 
-# 注册表依赖固定使用 DSH 0.3.0-rc.2 SDK。0.4.0-alpha.1 使用独立的源码 SDK 验证。
+# 注册表依赖固定使用 DSH 0.3.0-rc.2 SDK。0.4.0-alpha.1 和 alpha.2 使用各自的源码 SDK 验证。
 minimumReleaseAge: 0
 
 allowBuilds:
