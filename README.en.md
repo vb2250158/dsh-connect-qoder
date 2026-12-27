@@ -326,7 +326,7 @@ pnpm exec dsh-connect-qoder doctor --json        # machine-readable output
 
 | Host | Peer range |
 | --- | --- |
-| DSH (`@deepseek-ai/dsh-*`) | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2` |
+| DSH (`@deepseek-ai/dsh-*`) | `>=0.1.7-rc.1 <0.2.0-0 \|\| >=0.2.0-rc.1 <0.3.0-0 \|\| >=0.2.1-rc.1 <0.3.0-0 \|\| >=0.2.2-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2 \|\| 0.4.0-rc.1` |
 | Cordis (`@deepseek-ai/cordis`) | `>=4.0.1-rc.1 <5.0.0 \|\| >=4.0.2 <5.0.0 \|\| 4.2.2-alpha.1 \|\| 4.2.2-alpha.3 \|\| 4.2.2-alpha.4` |
 | Schemastery (`@deepseek-ai/schemastery`) | `>=3.18.1-rc.1 <4.0.0 \|\| >=3.18.2 <4.0.0 \|\| 3.20.2-alpha.3 \|\| 3.20.2-alpha.4` |
 | `@earendil-works/pi-ai` | `>=0.85.0 <0.88.0 \|\| >=1.0.0 <2.0.0` |
@@ -334,7 +334,7 @@ pnpm exec dsh-connect-qoder doctor --json        # machine-readable output
 
 > DSH 0.3.0 RC uses React 19. Qoder registers its page through the standard `settings.section` slot and uses the Host form for account and model settings. The CN and Global regions keep their own account pools and credit readouts.
 >
-> `tests/dsh-line.spec.ts` checks that package managers and the Host gate admit DSH 0.3.0-rc.2 and the exact 0.4.0-alpha.1 and 0.4.0-alpha.2 versions. Other DSH 0.4.0 versions remain outside the supported range.
+> `tests/dsh-line.spec.ts` checks that package managers and the Host gate admit DSH 0.3.0-rc.2 and the exact 0.4.0-alpha.1, 0.4.0-alpha.2, and 0.4.0-rc.1 versions. Other DSH 0.4.0 versions remain outside the supported range. The Windows source Web test target uses DSH `0.4.0-rc.1`, Cordis `4.3.0`, Schemastery `3.21.0`, and Cosmokit `1.11.0`.
 >
 > **pi-ai gets its own row** because it changed major: Desktop 0.2.1-rc.1 moved pi-ai from 0.85 to 1.x, and the two generations consume different context shapes (1.x normalizes in its Models layer). The declaration and the runtime detection must agree — otherwise you get the silent tool-loss bug fixed in 1.1.0. See [`docs/DSH-0.2.1-RC1-FOLLOWUP.md`](docs/DSH-0.2.1-RC1-FOLLOWUP.md).
 

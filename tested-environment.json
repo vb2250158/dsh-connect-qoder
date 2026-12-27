@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "platform": "win32",
+  "architecture": "x64",
+  "runtime": "source-web",
+  "node": "24.22.3",
+  "pnpm": "11.28.5",
+  "core": {
+    "repository": "deepseek-ai/deepseek-harness",
+    "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+    "version": "0.4.0-rc.1",
+    "cordis": "4.3.0",
+    "schemastery": "3.21.0",
+    "cosmokit": "1.11.0"
+  },
+  "installation": "Fixed Git commit with prepare. Source Web smoke links the built candidate using the declared host.",
+  "adoption": "Candidate CI target. SDK regressions and build resolve dependencies from the declared source Host. Source Web and formal adoption are recorded separately."
+}

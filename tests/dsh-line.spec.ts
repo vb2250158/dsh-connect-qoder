@@ -42,7 +42,7 @@ const LOWER_BOUND = '>=0.1.7-rc.1'
 const BRANCH_0_2 = '>=0.2.0-rc.1'
 const LEGACY_UPPER_BOUND = '<0.3.0-0'
 const UPPER_BOUND = '<0.4.0-0'
-const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND} || 0.4.0-alpha.1 || 0.4.0-alpha.2`
+const DECLARED_RANGE = `${LOWER_BOUND} <0.2.0-0 || ${BRANCH_0_2} ${LEGACY_UPPER_BOUND} || >=0.2.1-rc.1 ${LEGACY_UPPER_BOUND} || >=0.2.2-rc.1 ${LEGACY_UPPER_BOUND} || >=0.3.0-rc.1 ${UPPER_BOUND} || 0.4.0-alpha.1 || 0.4.0-alpha.2 || 0.4.0-rc.1`
 
 /**
  * Pre-releases that have actually been published for DSH packages, split by the
@@ -109,6 +109,7 @@ const ADMITTED_PRERELEASES = [
   '0.2.2-rc.5',
   '0.3.0-rc.1',
   '0.3.0-rc.2',
+  '0.4.0-rc.1',
 ]
 
 /** Published, but deliberately outside the declared range. */
@@ -117,7 +118,6 @@ const EXCLUDED_PRERELEASES = [
   '0.1.7-alpha.2',
   '0.2.1-alpha.1', // only ever shipped on the `alpha` dist-tag, and sorts BEFORE 0.2.1-rc.1
   '0.2.1-alpha.2',
-  '0.4.0-rc.1', // above the declared ceiling
 ]
 
 /**
@@ -220,17 +220,18 @@ describe('declared DSH host line', () => {
 
   it('the upper bound really blocks the next line\'s prereleases', () => {
     expect(satisfiesRange('0.4.0-0', declaredRange())).toBe(false)
-    expect(satisfiesRange('0.4.0-rc.1', declaredRange())).toBe(false)
+    expect(satisfiesRange('0.4.0-rc.2', declaredRange())).toBe(false)
     expect(satisfiesRange('0.4.0', declaredRange())).toBe(false)
     // 之前支持的 0.2.x 仍可安装。
     expect(satisfiesRange('0.2.0', declaredRange())).toBe(true)
   })
 
-  it('admits the two tested DSH 0.4.0 alpha versions', () => {
+  it('admits the three tested DSH 0.4.0 prereleases', () => {
     for (const options of [{}, { includePrerelease: true }]) {
       expect(semver.satisfies('0.4.0-alpha.1', declaredRange(), options)).toBe(true)
       expect(semver.satisfies('0.4.0-alpha.2', declaredRange(), options)).toBe(true)
-      for (const version of ['0.4.0-alpha.0', '0.4.0-alpha.3', '0.4.0-rc.1', '0.4.0']) {
+      expect(semver.satisfies('0.4.0-rc.1', declaredRange(), options)).toBe(true)
+      for (const version of ['0.4.0-alpha.0', '0.4.0-alpha.3', '0.4.0-rc.2', '0.4.0']) {
         expect(semver.satisfies(version, declaredRange(), options), version).toBe(false)
       }
     }
@@ -265,7 +266,7 @@ describe('declared DSH host line', () => {
   })
 
   it('does not silently admit the line above the declared ceiling', () => {
-    expect(satisfiesRange('0.4.0-rc.1', declaredRange())).toBe(false)
+    expect(satisfiesRange('0.4.0-rc.2', declaredRange())).toBe(false)
     expect(satisfiesRange('1.0.0-rc.1', declaredRange())).toBe(false)
   })
 
@@ -298,7 +299,8 @@ describe('declared DSH host line', () => {
       semver.satisfies(v, declaredRange(), { includePrerelease: true })
     // includePrerelease 放宽的是「预发布标签」，不是「主次版本」。
     expect(hostAdmits('0.3.0-rc.2')).toBe(true)
-    expect(hostAdmits('0.4.0-rc.1')).toBe(false)
+    expect(hostAdmits('0.4.0-rc.1')).toBe(true)
+    expect(hostAdmits('0.4.0-rc.2')).toBe(false)
     expect(hostAdmits('1.0.0-rc.1')).toBe(false)
   })
 
@@ -330,12 +332,12 @@ describe('declared Cordis and Schemastery lines', () => {
   it.each([
     {
       name: '@deepseek-ai/cordis',
-      accepted: ['4.2.0', '4.2.2-alpha.1', '4.2.2-alpha.3', '4.2.2-alpha.4'],
+      accepted: ['4.2.0', '4.2.2-alpha.1', '4.2.2-alpha.3', '4.2.2-alpha.4', '4.3.0'],
       rejected: ['4.2.2-alpha.0', '4.2.2-alpha.2', '4.2.2-alpha.5', '4.2.2-rc.1'],
     },
     {
       name: '@deepseek-ai/schemastery',
-      accepted: ['3.20.0', '3.20.2-alpha.3', '3.20.2-alpha.4'],
+      accepted: ['3.20.0', '3.20.2-alpha.3', '3.20.2-alpha.4', '3.21.0'],
       rejected: ['3.20.2-alpha.2', '3.20.2-alpha.5', '3.20.2-rc.1'],
     },
   ])('admits the declared prereleases for $name', ({ name, accepted, rejected }) => {
