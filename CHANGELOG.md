@@ -4,6 +4,11 @@
 
 ## 未发布
 
+## 1.27.1-fork.5 (2026-12-29)
+
+- 安装器按预发布版本逐项匹配，补入 DSH 0.4.1-alpha.1、Cordis 4.3.1-alpha.1、Schemastery 3.21.1-alpha.1，保留原有范围。
+- Package managers require explicit prerelease matches. Added DSH 0.4.1-alpha.1, Cordis 4.3.1-alpha.1 and Schemastery 3.21.1-alpha.1 and retained existing ranges.
+
 ## 1.27.1-fork.4 (2026-12-26)
 
 ### 兼容性
